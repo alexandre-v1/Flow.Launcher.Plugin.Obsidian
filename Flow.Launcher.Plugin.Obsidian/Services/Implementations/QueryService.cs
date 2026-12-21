@@ -38,7 +38,9 @@ public class QueryService(IPublicAPI publicApi, Settings settings) : IQueryHandl
             return files.ToResults();
         }
 
-        const int minCharForSearchContent = 3;
+        // Lowered from 3: two-character Chinese keywords (very common for quick notes)
+        // could not trigger content search.
+        const int minCharForSearchContent = 2;
         bool searchContent =
             queryData.CleanSearchTerms.Length > 1
             || queryData.CleanSearchTerms[0].Length >= minCharForSearchContent;
