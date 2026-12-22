@@ -166,20 +166,22 @@ public static class ContentSearch
 
         while (true)
         {
-            int matchIndex = cleanLine.IndexOf(searchTerm, currentPosition, StringComparison.CurrentCultureIgnoreCase);
-            if (matchIndex is IndexNotFound)
+            (int Start, int Length)? found = ChineseTextHelper.FindInText(cleanLine[currentPosition..], searchTerm);
+            if (found is null)
             {
                 return bestMatch;
             }
 
-            int score = ScoreLineMatch(searchTerm, cleanLine, matchIndex);
+            int matchIndex = currentPosition + found.Value.Start;
+            int matchLength = found.Value.Length;
+            int score = ScoreLineMatch(searchTerm, cleanLine, matchIndex, matchLength);
 
             if (bestMatch is null || score > bestMatch.Score)
             {
-                bestMatch = new ContentSearchMatch(score, cleanLine, matchIndex, searchTerm);
+                bestMatch = new ContentSearchMatch(score, cleanLine, matchIndex, searchTerm, matchLength);
             }
 
-            currentPosition = matchIndex + searchTerm.Length;
+            currentPosition = matchIndex + matchLength;
         }
     }
 
@@ -198,11 +200,11 @@ public static class ContentSearch
         return bestMatch;
     }
 
-    private static int ScoreLineMatch(string searchTerm, string cleanLine, int matchIndex)
+    private static int ScoreLineMatch(string searchTerm, string cleanLine, int matchIndex, int matchLength)
     {
         int score = 0;
 
-        // Same case bonus
+        // Same case bonus (skipped for pinyin hits: comparing a Chinese source with a Latin query is meaningless)
         if (cleanLine[matchIndex..].StartsWith(searchTerm))
         {
             score += SameCaseScore;
@@ -228,7 +230,7 @@ public static class ContentSearch
         }
 
         // After search term scoring
-        int endMatchIndex = matchIndex + searchTerm.Length;
+        int endMatchIndex = matchIndex + matchLength;
         if (endMatchIndex >= cleanLine.Length)
         {
             score += EndOfLineScore;

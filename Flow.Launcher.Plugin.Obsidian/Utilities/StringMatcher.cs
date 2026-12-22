@@ -22,6 +22,18 @@ public static class StringMatcher
                 return 40 + CalculateClosenessBonus(source, search);
             case StringMatchType.PrefixMinusOneCaseInsensitive:
                 return 20 + CalculateClosenessBonus(source, search);
+            // CJK substring: below prefix matches, but clearly above unrelated results
+            case StringMatchType.CjkSubstring:
+                return 50 + CalculateClosenessBonus(source, search);
+            // Pinyin matches: full pinyin ranks above initials, prefix above substring
+            case StringMatchType.PinyinFullPrefix:
+                return 70;
+            case StringMatchType.PinyinFullSubstring:
+                return 45;
+            case StringMatchType.PinyinInitialsPrefix:
+                return 60;
+            case StringMatchType.PinyinInitialsSubstring:
+                return 40;
             case StringMatchType.None:
             default:
                 return 0;
@@ -62,6 +74,42 @@ public static class StringMatcher
             return source.StartsWith(target[..^1])
                 ? StringMatchType.PrefixMinusOne
                 : StringMatchType.PrefixMinusOneCaseInsensitive;
+        }
+
+        // CJK substring match: the original matcher only handled prefixes, so a Chinese
+        // word in the middle of a title could never be found.
+        if (ChineseTextHelper.ContainsChinese(source) || ChineseTextHelper.ContainsChinese(target))
+        {
+            if (source.IndexOf(target, StringComparison.CurrentCultureIgnoreCase) >= 0)
+            {
+                return StringMatchType.CjkSubstring;
+            }
+        }
+
+        // Pinyin match: full pinyin / initials, prefix ranked above substring
+        if (ChineseTextHelper.IsPinyinQuery(target) && ChineseTextHelper.ContainsChinese(source))
+        {
+            string fullPinyin = ChineseTextHelper.ToFullPinyin(source);
+            if (fullPinyin.StartsWith(target, StringComparison.OrdinalIgnoreCase))
+            {
+                return StringMatchType.PinyinFullPrefix;
+            }
+
+            if (fullPinyin.Contains(target, StringComparison.OrdinalIgnoreCase))
+            {
+                return StringMatchType.PinyinFullSubstring;
+            }
+
+            string initials = ChineseTextHelper.ToInitials(source);
+            if (initials.StartsWith(target, StringComparison.OrdinalIgnoreCase))
+            {
+                return StringMatchType.PinyinInitialsPrefix;
+            }
+
+            if (initials.Contains(target, StringComparison.OrdinalIgnoreCase))
+            {
+                return StringMatchType.PinyinInitialsSubstring;
+            }
         }
 
         return StringMatchType.None;
@@ -119,6 +167,11 @@ public static class StringMatcher
         PrefixCaseInsensitive,
         PrefixMinusOne,
         PrefixMinusOneCaseInsensitive,
+        CjkSubstring,
+        PinyinFullPrefix,
+        PinyinFullSubstring,
+        PinyinInitialsPrefix,
+        PinyinInitialsSubstring,
         None
     }
 }

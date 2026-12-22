@@ -8,6 +8,8 @@
     <PackageProjectUrl>https://github.com/alexandre-v1/Flow.Launcher.Plugin.Obsidian</PackageProjectUrl>
     <RepositoryUrl>https://github.com/alexandre-v1/Flow.Launcher.Plugin.Obsidian</RepositoryUrl>
     <PackageTags>flow-launcher flow-plugin</PackageTags>
+    <!-- Copy NuGet dependencies (incl. TinyPinyin) to the output directory for packaging -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <UseWPF>true</UseWPF>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -25,6 +27,7 @@
     <PackageReference Include="Flow.Launcher.Plugin" Version="4.6.0"/>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0"/>
     <PackageReference Include="ModernWpfUI" Version="0.9.4" ExcludeAssets="runtime;contentFiles"/>
+    <PackageReference Include="TinyPinyin" Version="1.1.0"/>
   </ItemGroup>
 
   <ItemGroup Label="Resources">
